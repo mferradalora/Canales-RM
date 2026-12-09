@@ -150,7 +150,7 @@ def generar_html():
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Canales-RM | Monitor Hídrico Cuenca del Maipo</title>
+  <title>Canales-RM | Monitoreo de Caudales</title>
   <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
   <style>
     :root {{
@@ -352,7 +352,7 @@ def generar_html():
             <option value="ALL">Mostrar todas las estaciones</option>
           </select>
         </div>
-        <span style="font-size:0.85rem; color:var(--muted);">Telemetría CaptaHydro — Asociación de Canalistas de Pirque</span>
+        <span style="font-size:0.85rem; color:var(--muted);">Usa el zoom arrastrando sobre cualquier gráfico; doble clic para restaurar.</span>
       </div>
       <div class="grid" id="grid-pirque"></div>
     </div>
