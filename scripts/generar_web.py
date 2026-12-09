@@ -150,7 +150,7 @@ def generar_html():
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Canales-RM | Monitoreo de Caudales</title>
+  <title>Canales-RM | Monitor Hídrico Cuenca del Maipo</title>
   <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
   <style>
     :root {{
@@ -206,6 +206,40 @@ def generar_html():
     }}
     .section {{ display: none; }}
     .section.active {{ display: block; }}
+    .info-box {{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 1.1rem 1.4rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.9rem;
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }}
+    .info-box p {{
+      margin-bottom: 0.75rem;
+    }}
+    .info-box ul {{
+      list-style: none;
+      padding-left: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }}
+    .info-box li {{
+      position: relative;
+      padding-left: 1.25rem;
+    }}
+    .info-box li::before {{
+      content: "•";
+      position: absolute;
+      left: 0;
+      top: -0.05rem;
+      color: #00a8e8;
+      font-size: 1.25rem;
+      line-height: 1.2;
+    }}
     .controls {{
       background: var(--card);
       padding: 1rem 1.25rem;
@@ -287,7 +321,10 @@ def generar_html():
     <p>Junta de Vigilancia Río Maipo (1ª Sec.) • Sociedad del Canal de Maipo • Asociación de Canalistas de Pirque</p>
     <p style="margin-top:0.35rem; font-size:0.82rem;">
       Última actualización: <strong>{ahora_chile}</strong> (Actualización automática 00:00 y 12:00 hrs) • 
-      <a href="{repo_url}" target="_blank">Repositorio GitHub Canales-RM</a>
+      <a href="{repo_url}" target="_blank" rel="noopener noreferrer">Repositorio GitHub Canales-RM</a>
+    </p>
+    <p style="margin-top:0.25rem; font-size:0.82rem;">
+      Fuentes: <a href="https://jvriomaipo.cl/" target="_blank" rel="noopener noreferrer">https://jvriomaipo.cl/</a>, <a href="https://www.scmaipo.cl/canalistas/" target="_blank" rel="noopener noreferrer">https://www.scmaipo.cl/canalistas/</a> y <a href="https://canaldepirque.cl/caudales/" target="_blank" rel="noopener noreferrer">https://canaldepirque.cl/caudales/</a>
     </p>
   </header>
 
@@ -300,6 +337,18 @@ def generar_html():
 
     <!-- SECCIÓN JVRM -->
     <div id="sec-jvrm" class="section active">
+      <div class="info-box">
+        <p>La información que se indica en el cuadro anterior son publicados en tiempo real, por lo que se encuentran sujetos a revisión y/o corrección una vez que sean contrastados con los registros del Juez de Aguas. Recuerda que los datos corresponden a:</p>
+        <ul>
+          <li><strong>Maipo Sin Regulación:</strong> Caudal estimado a nivel de La Obra, descontando el efecto de la regulación del Embalse El Yeso.</li>
+          <li><strong>Total:</strong> Río medido en el sector de La Obra(tramo de río entre las bocatomas La Sirena e Eyzaguirre).</li>
+          <li><strong>Repartible 1:</strong> Río total menos el caudal descargado desde el embalse El Yeso y desde los esteros San Nicolás, Manzanito y drenes Los Azulillos.</li>
+          <li><strong>Dotación repartible 1:</strong> Caudal Repartible 1, dividido entre las acciones distribuidas desde La Obra hacia aguas abajo (8105,632 acciones).</li>
+          <li><strong>Repartible 2:</strong> Porción del Repartible 1 correspondiente a los canales de regadío, menos el caudal de aporte al agua potable de Santiago, todo ello según el Acuerdo de redistribución de 2021 y/o las medidas extraordinarias de distribución dispuestas por el Directorio y ratificadas en Asamblea Extraordinaria el año 2024. Si no se computan aportes a la Sanitaria este valor deja de tener sentido práctico y debe remitirse únicamente al Repartible 1.</li>
+          <li><strong>Dotación Repartible 2:</strong> Es el caudal Repartible 2 dividido entre las acciones correspondientes a los regantes (5841,849 acciones). Si no se computan aportes a la Sanitaria este valor deja de tener sentido práctico y debe remitirse únicamente a la Dotación Repartible 1.</li>
+        </ul>
+      </div>
+
       <div class="kpi-row" id="jvrm-kpis"></div>
       <div class="grid">
         <div class="card">
@@ -352,7 +401,7 @@ def generar_html():
             <option value="ALL">Mostrar todas las estaciones</option>
           </select>
         </div>
-        <span style="font-size:0.85rem; color:var(--muted);">Usa el zoom arrastrando sobre cualquier gráfico; doble clic para restaurar.</span>
+        <span style="font-size:0.85rem; color:var(--muted);">Telemetría CaptaHydro — Asociación de Canalistas de Pirque</span>
       </div>
       <div class="grid" id="grid-pirque"></div>
     </div>
