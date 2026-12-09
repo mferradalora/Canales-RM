@@ -7,7 +7,7 @@ Sistema automatizado de extracción y visualización interactiva de caudales, do
 * **Asociación de Canalistas de Pirque**
 
 🌐 **Explorar Dashboard Interactivo (GitHub Pages):**  
-`https://mferradalora.github.io/Canales-RM/`
+[`https://mferradalora.github.io/Canales-RM/`](https://mferradalora.github.io/Canales-RM/)
 
 ---
 
