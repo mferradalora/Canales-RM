@@ -1,12 +1,12 @@
-# 📊 Canales-RM — Monitoreo de Caudales - Canales Cuenca del Río Maipo
+# 📊 Canales-RM — Monitoreo de Caudales
 
-Sistema automatizado de extracción y visualización interactiva de caudales, dotaciones, turbiedad, precipitaciones y nieve reportados por las principales organizaciones de usuarios de agua de la Región Metropolitana:
+Sistema automatizado de extracción y visualización de caudales, dotaciones, turbiedad, precipitaciones y nieve reportados por las principales organizaciones de usuarios de agua de la Región Metropolitana:
 
 * **Junta de Vigilancia de la 1ª Sección del Río Maipo (JVRM)**
 * **Sociedad del Canal de Maipo (SCM)**
 * **Asociación de Canalistas de Pirque**
 
-🌐 **Explorar Dashboard Interactivo (GitHub Pages):**  
+🌐 **Explorar (GitHub Pages):**  
 [`https://mferradalora.github.io/Canales-RM/`](https://mferradalora.github.io/Canales-RM/)
 
 ---
