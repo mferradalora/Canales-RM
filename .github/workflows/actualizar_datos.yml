@@ -1,8 +1,10 @@
 name: Canales-RM — Actualización
+
 on:
   schedule:
-    # Ventanas UTC que cubren 00:00 y 12:00 tanto en UTC-3 (03:00 y 15:00 UTC) como en UTC-4 (04:00 y 16:00 UTC)
-    - cron: '0 3,4,11,12,19,20 * * *'
+    # Ejecuta al minuto 15 para evitar congestión en horas en punto
+    # Cubre 00:00, 08:00 y 16:00 en UTC-3 (03, 11, 19 UTC) y UTC-4 (04, 12, 20 UTC)
+    - cron: '15 3,4,11,12,19,20 * * *'
   workflow_dispatch:
 
 jobs:
@@ -15,7 +17,7 @@ jobs:
       - name: Clonar repositorio Canales-RM
         uses: actions/checkout@v4
 
-      - name: Verificar hora local de Chile (00:00 o 12:00)
+      - name: Verificar hora local de Chile (00:00, 08:00 o 16:00)
         id: check_time
         run: |
           if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
@@ -23,7 +25,8 @@ jobs:
           else
             HORA_CHILE=$(TZ="America/Santiago" date +%H)
             echo "Hora actual en Chile: $HORA_CHILE"
-            if [ "$HORA_CHILE" == "00" ] || [ "$HORA_CHILE" == "08" ] || [ "$HORA_CHILE" == "16" ]; then
+            # Se incluye la hora siguiente como margen ante retrasos de cola en GitHub Actions
+            if [[ "$HORA_CHILE" =~ ^(00|01|08|09|16|17)$ ]]; then
               echo "ejecutar=true" >> $GITHUB_OUTPUT
             else
               echo "ejecutar=false" >> $GITHUB_OUTPUT
