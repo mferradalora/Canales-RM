@@ -150,7 +150,7 @@ def generar_html():
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Canales-RM | Monitor Hídrico Cuenca del Maipo</title>
+  <title>Canales-RM</title>
   <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
   <style>
     :root {{
@@ -317,10 +317,10 @@ def generar_html():
 </head>
 <body>
   <header>
-    <h1>Canales-RM — Monitor Hídrico Cuenca del Maipo</h1>
+    <h1>Canales-RM — Monitoreo de Caudales</h1>
     <p>Junta de Vigilancia Río Maipo (1ª Sec.) • Sociedad del Canal de Maipo • Asociación de Canalistas de Pirque</p>
     <p style="margin-top:0.35rem; font-size:0.82rem;">
-      Última actualización: <strong>{ahora_chile}</strong> (Actualización automática 00:00 y 12:00 hrs) • 
+      Última actualización: <strong>{ahora_chile}</strong> • 
       <a href="{repo_url}" target="_blank" rel="noopener noreferrer">Repositorio GitHub Canales-RM</a>
     </p>
     <p style="margin-top:0.25rem; font-size:0.82rem;">
