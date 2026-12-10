@@ -2,7 +2,7 @@ name: Canales-RM — Actualización
 on:
   schedule:
     # Ventanas UTC que cubren 00:00 y 12:00 tanto en UTC-3 (03:00 y 15:00 UTC) como en UTC-4 (04:00 y 16:00 UTC)
-    - cron: '0 3,4,15,16 * * *'
+    - cron: '0 3,4,11,12,19,20 * * *'
   workflow_dispatch:
 
 jobs:
@@ -23,7 +23,7 @@ jobs:
           else
             HORA_CHILE=$(TZ="America/Santiago" date +%H)
             echo "Hora actual en Chile: $HORA_CHILE"
-            if [ "$HORA_CHILE" == "00" ] || [ "$HORA_CHILE" == "12" ]; then
+            if [ "$HORA_CHILE" == "00" ] || [ "$HORA_CHILE" == "08" ] || [ "$HORA_CHILE" == "16" ]; then
               echo "ejecutar=true" >> $GITHUB_OUTPUT
             else
               echo "ejecutar=false" >> $GITHUB_OUTPUT
