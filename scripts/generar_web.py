@@ -132,6 +132,29 @@ def cargar_pirque():
         }
     return estaciones_data
 
+def cargar_acm():
+    canales_data = {}
+    if not os.path.exists("data/caudales_acm.csv"):
+        return canales_data
+
+    df = pd.read_csv("data/caudales_acm.csv")
+    col_fecha = "Fecha_Hora" if "Fecha_Hora" in df.columns else "Fecha"
+    col_canal = "Nombre_Canal" if "Nombre_Canal" in df.columns else "Estacion"
+    col_valor = "Caudal_ls" if "Caudal_ls" in df.columns else "Caudal"
+
+    df[col_fecha] = pd.to_datetime(df[col_fecha], errors="coerce")
+    df[col_valor] = pd.to_numeric(df[col_valor], errors="coerce")
+    df = df.dropna(subset=[col_fecha, col_valor]).sort_values(col_fecha)
+
+    for canal in sorted(df[col_canal].unique()):
+        sub = df[df[col_canal] == canal].drop_duplicates(subset=[col_fecha])
+        canales_data[canal] = {
+            "fechas": sub[col_fecha].dt.strftime("%Y-%m-%d %H:%M").tolist(),
+            "valores": [round(float(v), 2) for v in sub[col_valor]],
+            "unidad": "L/s"
+        }
+    return canales_data
+
 def generar_html():
     ahora_chile = datetime.now(ZoneInfo("America/Santiago")).strftime("%d/%m/%Y %H:%M hrs (Chile)")
     repo_slug = os.getenv("GITHUB_REPOSITORY", "Canales-RM")
@@ -141,7 +164,8 @@ def generar_html():
         "actualizacion": ahora_chile,
         "jvrm": cargar_jvrm(),
         "scm": cargar_scm(),
-        "pirque": cargar_pirque()
+        "pirque": cargar_pirque(),
+        "acm": cargar_acm()
     }
     json_str = json.dumps(datos_completos, ensure_ascii=False)
 
@@ -318,13 +342,13 @@ def generar_html():
 <body>
   <header>
     <h1>Canales-RM — Monitoreo de Caudales</h1>
-    <p>Junta de Vigilancia Río Maipo (1ª Sec.) • Sociedad del Canal de Maipo • Asociación de Canalistas de Pirque</p>
+    <p>Junta de Vigilancia Río Maipo (1ª Sec.) • Sociedad del Canal de Maipo • Asociación de Canalistas de Pirque • Asociación de Canales de Maipo</p>
     <p style="margin-top:0.35rem; font-size:0.82rem;">
       Última actualización: <strong>{ahora_chile}</strong> • 
       <a href="{repo_url}" target="_blank" rel="noopener noreferrer">Repositorio GitHub Canales-RM</a>
     </p>
     <p style="margin-top:0.25rem; font-size:0.82rem;">
-      Fuentes: <a href="https://jvriomaipo.cl/" target="_blank" rel="noopener noreferrer">https://jvriomaipo.cl/</a>, <a href="https://www.scmaipo.cl/canalistas/" target="_blank" rel="noopener noreferrer">https://www.scmaipo.cl/canalistas/</a> y <a href="https://canaldepirque.cl/caudales/" target="_blank" rel="noopener noreferrer">https://canaldepirque.cl/caudales/</a>
+      Fuentes: <a href="https://jvriomaipo.cl/" target="_blank" rel="noopener noreferrer">https://jvriomaipo.cl/</a>, <a href="https://www.scmaipo.cl/canalistas/" target="_blank" rel="noopener noreferrer">https://www.scmaipo.cl/canalistas/</a>, <a href="https://canaldepirque.cl/caudales/" target="_blank" rel="noopener noreferrer">https://canaldepirque.cl/caudales/</a> y <a href="https://asocanalesmaipo.cl/" target="_blank" rel="noopener noreferrer">https://asocanalesmaipo.cl/</a>
     </p>
   </header>
 
@@ -333,6 +357,7 @@ def generar_html():
       <button class="tab-btn active" onclick="switchTab('jvrm', this)">Junta de Vigilancia Río Maipo (JVRM)</button>
       <button class="tab-btn" onclick="switchTab('scm', this)">Sociedad del Canal de Maipo (SCM)</button>
       <button class="tab-btn" onclick="switchTab('pirque', this)">Canal Pirque</button>
+      <button class="tab-btn" onclick="switchTab('acm', this)">ACM</button>
     </div>
 
     <!-- SECCIÓN JVRM -->
@@ -405,10 +430,24 @@ def generar_html():
       </div>
       <div class="grid" id="grid-pirque"></div>
     </div>
+
+    <!-- SECCIÓN ACM -->
+    <div id="sec-acm" class="section">
+      <div class="controls">
+        <div>
+          <label for="filter-acm"><strong>Filtrar canal:</strong></label>
+          <select id="filter-acm" onchange="renderACM()">
+            <option value="ALL">Mostrar todos los canales</option>
+          </select>
+        </div>
+        <span style="font-size:0.85rem; color:var(--muted);">Telemetría CaptaHydro — Asociación de Canales de Maipo</span>
+      </div>
+      <div class="grid" id="grid-acm"></div>
+    </div>
   </div>
 
   <footer>
-    Proyecto <strong>Canales-RM</strong> • Datos públicos recopilados automáticamente desde JVRM, SCM y Asociación de Canalistas de Pirque.
+    Proyecto <strong>Canales-RM</strong> • Datos públicos recopilados automáticamente desde JVRM, SCM, Asociación de Canalistas de Pirque y Asociación de Canales de Maipo.
   </footer>
 
   <script>
@@ -545,6 +584,13 @@ def generar_html():
         opt.value = e; opt.textContent = e;
         selPirque.appendChild(opt);
       }});
+
+      const selAcm = document.getElementById('filter-acm');
+      Object.keys(DATA.acm).forEach(c => {{
+        const opt = document.createElement('option');
+        opt.value = c; opt.textContent = c;
+        selAcm.appendChild(opt);
+      }});
     }}
 
     function renderSCM() {{
@@ -555,10 +601,15 @@ def generar_html():
       renderGridSingleSerie(DATA.pirque, document.getElementById('filter-pirque').value, 'grid-pirque', '#0d9488');
     }}
 
+    function renderACM() {{
+      renderGridSingleSerie(DATA.acm, document.getElementById('filter-acm').value, 'grid-acm', '#2563eb');
+    }}
+
     initJVRM();
     initSelectors();
     renderSCM();
     renderPirque();
+    renderACM();
   </script>
 </body>
 </html>
