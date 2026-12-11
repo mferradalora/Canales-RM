@@ -2,9 +2,8 @@ name: Canales-RM — Actualización
 
 on:
   schedule:
-    # Ejecuta al minuto 15 para evitar congestión en horas en punto
-    # Cubre 00:00, 08:00 y 16:00 en UTC-3 (03, 11, 19 UTC) y UTC-4 (04, 12, 20 UTC)
-    - cron: '15 3,4,11,12,19,20 * * *'
+    # Se ejecuta cada 6 horas (al minuto 15 para evitar congestión en horas en punto)
+    - cron: '15 */6 * * *'
   workflow_dispatch:
 
 jobs:
@@ -17,52 +16,29 @@ jobs:
       - name: Clonar repositorio Canales-RM
         uses: actions/checkout@v4
 
-      - name: Verificar hora local de Chile (00:00, 08:00 o 16:00)
-        id: check_time
-        run: |
-          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
-            echo "ejecutar=true" >> $GITHUB_OUTPUT
-          else
-            HORA_CHILE=$(TZ="America/Santiago" date +%H)
-            echo "Hora actual en Chile: $HORA_CHILE"
-            # Se incluye la hora siguiente como margen ante retrasos de cola en GitHub Actions
-            if [[ "$HORA_CHILE" =~ ^(00|01|08|09|16|17)$ ]]; then
-              echo "ejecutar=true" >> $GITHUB_OUTPUT
-            else
-              echo "ejecutar=false" >> $GITHUB_OUTPUT
-            fi
-          fi
-
       - name: Configurar Python
-        if: steps.check_time.outputs.ejecutar == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
       - name: Instalar dependencias
-        if: steps.check_time.outputs.ejecutar == 'true'
         run: pip install requests pandas tzdata
 
       - name: Extraer datos JVRM (Caudales, Lluvia, Nieve)
-        if: steps.check_time.outputs.ejecutar == 'true'
         run: python scripts/jvrm.py
 
       - name: Extraer datos Sociedad del Canal de Maipo (SCM)
-        if: steps.check_time.outputs.ejecutar == 'true'
         env:
           SCM_BEARER_TOKEN: ${{ secrets.SCM_BEARER_TOKEN }}
         run: python scripts/scm.py
 
       - name: Extraer datos Canal Pirque
-        if: steps.check_time.outputs.ejecutar == 'true'
         run: python scripts/pirque.py
 
       - name: Generar Dashboard HTML (docs/index.html)
-        if: steps.check_time.outputs.ejecutar == 'true'
         run: python scripts/generar_web.py
 
       - name: Guardar cambios en Canales-RM
-        if: steps.check_time.outputs.ejecutar == 'true'
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
