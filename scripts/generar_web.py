@@ -348,7 +348,7 @@ def generar_html():
       <a href="{repo_url}" target="_blank" rel="noopener noreferrer">Repositorio GitHub Canales-RM</a>
     </p>
     <p style="margin-top:0.25rem; font-size:0.82rem;">
-      Fuentes: <a href="https://jvriomaipo.cl/" target="_blank" rel="noopener noreferrer">https://jvriomaipo.cl/</a>, <a href="https://www.scmaipo.cl/canalistas/" target="_blank" rel="noopener noreferrer">https://www.scmaipo.cl/canalistas/</a>, <a href="https://canaldepirque.cl/caudales/" target="_blank" rel="noopener noreferrer">https://canaldepirque.cl/caudales/</a> y <a href="https://asocanalesmaipo.cl/" target="_blank" rel="noopener noreferrer">https://asocanalesmaipo.cl/</a>
+      Fuentes: <a href="https://jvriomaipo.cl/" target="_blank" rel="noopener noreferrer">JVRM</a>, <a href="https://www.scmaipo.cl/canalistas/" target="_blank" rel="noopener noreferrer">SCM</a>, <a href="https://canaldepirque.cl/caudales/" target="_blank" rel="noopener noreferrer">Canal Pirque</a> y <a href="https://asocanalesmaipo.cl/" target="_blank" rel="noopener noreferrer">ACM</a>
     </p>
   </header>
 
