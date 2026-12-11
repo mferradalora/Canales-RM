@@ -28,8 +28,6 @@ jobs:
         run: python scripts/jvrm.py
 
       - name: Extraer datos Sociedad del Canal de Maipo (SCM)
-        env:
-          SCM_BEARER_TOKEN: ${{ secrets.SCM_BEARER_TOKEN }}
         run: python scripts/scm.py
 
       - name: Extraer datos Canal Pirque
