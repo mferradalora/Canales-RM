@@ -1,4 +1,5 @@
 import os
+import sys
 import requests
 import pandas as pd
 from datetime import datetime
@@ -28,10 +29,8 @@ CANALES_A_EXTRAER = [1, 3, 50, 20, 29, 41, 35, 37, 38, 39, 1028, 90, 1029, 1032,
 ARCHIVO_CSV = "data/caudales_scm.csv"
 URL_API = "https://servicios.scmaipo.cl/caudales/api/"
 
-TOKEN = os.getenv(
-    "SCM_BEARER_TOKEN",
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb21wYW55IjoiU0NNYWlwbyJ9.UYp6RbGqtuyGPaVTpZTmmQaOCHh6fnYvX9Ej8TFWN-o"
-)
+TOKEN_DEFAULT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb21wYW55IjoiU0NNYWlwbyJ9.UYp6RbGqtuyGPaVTpZTmmQaOCHh6fnYvX9Ej8TFWN-o"
+TOKEN = (os.getenv("SCM_BEARER_TOKEN") or TOKEN_DEFAULT).strip()
 
 HEADERS = {
     "accept": "*/*",
@@ -39,7 +38,7 @@ HEADERS = {
     "authorization": f"Bearer {TOKEN}",
     "origin": "https://www.scmaipo.cl",
     "referer": "https://www.scmaipo.cl/",
-    "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+    "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
 }
 
 def consultar_y_guardar():
@@ -49,11 +48,13 @@ def consultar_y_guardar():
 
     try:
         response = requests.get(URL_API, headers=HEADERS, timeout=20)
-        response.raise_for_status()
+        if response.status_code != 200:
+            print(f"❌ Error HTTP {response.status_code} al consultar la API de SCM")
+            sys.exit(1)
         estaciones = response.json().get("body", [])
     except Exception as e:
         print(f"❌ Error SCM: {e}")
-        return
+        sys.exit(1)
 
     nuevos_registros = []
     for item in estaciones:
