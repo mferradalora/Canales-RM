@@ -1,6 +1,8 @@
 import os
 import time
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 import pandas as pd
 
 os.makedirs("data", exist_ok=True)
@@ -23,6 +25,22 @@ HEADERS = {
     'X-Requested-With': 'XMLHttpRequest',
     'Referer': 'https://jvriomaipo.cl/'
 }
+
+def crear_sesion():
+    session = requests.Session()
+    retry = Retry(
+        total=3,
+        backoff_factor=3,
+        status_forcelist=[429, 500, 502, 503, 504],
+        allowed_methods=["GET"]
+    )
+    adapter = HTTPAdapter(max_retries=retry)
+    session.mount("https://", adapter)
+    session.mount("http://", adapter)
+    session.headers.update(HEADERS)
+    return session
+
+SESION = crear_sesion()
 
 def normalizar_fecha(fecha_str):
     if not fecha_str or not isinstance(fecha_str, str):
@@ -66,10 +84,11 @@ def guardar_dataframe(df_nuevos, archivo_csv):
 def extraer_caudales():
     url = f"https://jvriomaipo.cl/?json=1&t={int(time.time() * 1000)}"
     try:
-        r = requests.get(url, headers=HEADERS, timeout=15)
+        r = SESION.get(url, timeout=30)
         r.raise_for_status()
         data = r.json()
         if not data.get("exito") or "datos" not in data:
+            print("⚠️ API Caudales JVRM sin datos válidos.")
             return
         registros = [{
             "Fecha_Hora": normalizar_fecha(e.get("fecha", "")),
@@ -90,10 +109,11 @@ def extraer_caudales():
 def extraer_lluvia():
     url = f"https://jvriomaipo.cl/caudal-del-maipo/?json=1&type=lluvia&t={int(time.time() * 1000)}"
     try:
-        r = requests.get(url, headers=HEADERS, timeout=15)
+        r = SESION.get(url, timeout=30)
         r.raise_for_status()
         data = r.json()
         if not data.get("exito") or "datos" not in data:
+            print("⚠️ API Lluvia JVRM sin datos válidos.")
             return
         registros = [{
             "Fecha_Hora": normalizar_fecha(e.get("fecha", "")),
@@ -113,10 +133,11 @@ def extraer_lluvia():
 def extraer_nieve():
     url = f"https://jvriomaipo.cl/caudal-del-maipo/?json=1&type=nieve&t={int(time.time() * 1000)}"
     try:
-        r = requests.get(url, headers=HEADERS, timeout=15)
+        r = SESION.get(url, timeout=30)
         r.raise_for_status()
         data = r.json()
         if not data.get("exito") or "datos" not in data:
+            print("⚠️ API Nieve JVRM sin datos válidos.")
             return
         registros = [{
             "Fecha_Hora": normalizar_fecha(e.get("fecha", "")),
@@ -129,5 +150,7 @@ def extraer_nieve():
 
 if __name__ == "__main__":
     extraer_caudales()
+    time.sleep(3)
     extraer_lluvia()
+    time.sleep(3)
     extraer_nieve()
