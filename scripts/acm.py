@@ -35,7 +35,7 @@ def consultar_y_guardar():
         "operationName": "GetPublicOrganization",
         "query": GRAPHQL_QUERY,
         "variables": {
-            "input": {"id": 31},  # Asociación Canales de Maipo
+            "input": {"name": "Asociación Canales de Maipo"},
             "pagination": {"limit": 50, "offset": 0}
         }
     }
