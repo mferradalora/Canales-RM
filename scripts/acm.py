@@ -20,12 +20,12 @@ HEADERS = {
     "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
 }
 
-QUERY_PRINCIPAL = """
-query PublicOrganization($id: Int!, $limit: Int, $offset: Int) {
-  publicOrganization(id: $id) {
+QUERY_ACM = """
+query PublicOrganization($input: PublicOrganizationInput!) {
+  publicOrganization(input: $input) {
     id
     name
-    devices(limit: $limit, offset: $offset) {
+    devices {
       nodes {
         id
         name
@@ -54,45 +54,23 @@ query PublicOrganization($id: Int!, $limit: Int, $offset: Int) {
 }
 """
 
-QUERY_ALTERNATIVA = """
-query PublicOrganization($id: Int!) {
-  publicOrganization(id: $id) {
-    id
-    name
-    devices {
-      nodes {
-        id
-        name
-        telemetry {
-          flow {
-            data
-            unit
-          }
-          level {
-            data
-            unit
-          }
-        }
-      }
-    }
-  }
-}
-"""
-
 def consultar_api():
-    payloads = [
-        {"query": QUERY_PRINCIPAL, "variables": {"id": ORG_ID, "limit": 20, "offset": 0}},
-        {"query": QUERY_ALTERNATIVA, "variables": {"id": ORG_ID}}
-    ]
-    for payload in payloads:
-        try:
-            r = requests.post(URL_API, json=payload, headers=HEADERS, timeout=25)
-            if r.status_code == 200:
-                data = r.json()
-                if "data" in data and data["data"].get("publicOrganization"):
-                    return data["data"]["publicOrganization"]
-        except Exception as e:
-            print(f"⚠️ Intento GraphQL fallido: {e}")
+    payload = {
+        "query": QUERY_ACM,
+        "variables": {"input": {"id": ORG_ID}}
+    }
+    try:
+        r = requests.post(URL_API, json=payload, headers=HEADERS, timeout=25)
+        if r.status_code == 200:
+            data = r.json()
+            if "errors" in data:
+                print(f"❌ Error GraphQL ACM: {data['errors']}")
+                return None
+            return (data.get("data") or {}).get("publicOrganization")
+        else:
+            print(f"❌ Error HTTP {r.status_code} en API ACM")
+    except Exception as e:
+        print(f"❌ Error de conexión ACM: {e}")
     return None
 
 def extraer_y_guardar():
@@ -102,10 +80,9 @@ def extraer_y_guardar():
 
     org_data = consultar_api()
     if not org_data:
-        print("❌ Error ACM: No se pudo obtener respuesta válida desde amaruserver.captahydro.com")
         sys.exit(1)
 
-    nodos = org_data.get("devices", {}).get("nodes", [])
+    nodos = (org_data.get("devices") or {}).get("nodes") or []
     if not nodos:
         print("⚠️ No se encontraron dispositivos en Asociación Canales de Maipo.")
         return
@@ -121,7 +98,6 @@ def extraer_y_guardar():
         flow_list = (telemetry.get("flow") or {}).get("data") or []
         level_list = (telemetry.get("level") or {}).get("data") or []
 
-        # Mapear niveles por timestamp (ms) para cruzarlos con el caudal
         niveles_por_ts = {int(ts): val for ts, val in level_list if len([ts, val]) == 2}
 
         for item in flow_list:
@@ -130,7 +106,6 @@ def extraer_y_guardar():
             ts_ms, caudal_ls = int(item[0]), item[1]
             nivel_cm = niveles_por_ts.get(ts_ms, None)
 
-            # Convertir timestamp UTC (ms) a hora local de Chile
             dt_utc = datetime.fromtimestamp(ts_ms / 1000.0, tz=timezone.utc)
             dt_chile = dt_utc.astimezone(tz_chile)
             fecha_hora_iso = dt_chile.strftime("%Y-%m-%d %H:%M:%S")
