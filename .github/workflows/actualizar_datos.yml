@@ -32,6 +32,9 @@ jobs:
 
       - name: Extraer datos Canal Pirque
         run: python scripts/pirque.py
+        
+      - name: Extraer datos Asociación Canales de Maipo (ACM)
+        run: python scripts/acm.py
 
       - name: Generar Dashboard HTML (docs/index.html)
         run: python scripts/generar_web.py
