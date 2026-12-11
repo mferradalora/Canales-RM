@@ -14,6 +14,6 @@ Sistema automatizado de extracción y visualización de caudales, dotaciones, tu
 
 ## ⚙️ Funcionamiento
 
-* **Frecuencia de actualización:** Diaria**.
+* **Frecuencia de actualización:** Diaria.
 * **Almacenamiento histórico:** Los datos se guardan en la carpeta `/data` en formato CSV.
 * **Visualización:** En cada ejecución se genera `docs/index.html` con gráficos interactivos (zoom, filtros por canal/estación y rangos temporales).
