@@ -426,7 +426,7 @@ def generar_html():
             <option value="ALL">Mostrar todas las estaciones</option>
           </select>
         </div>
-        <span style="font-size:0.85rem; color:var(--muted);">Telemetría CaptaHydro — Asociación de Canalistas de Pirque</span>
+        <span style="font-size:0.85rem; color:var(--muted);">Usa el zoom arrastrando sobre cualquier gráfico; doble clic para restaurar.</span>
       </div>
       <div class="grid" id="grid-pirque"></div>
     </div>
@@ -440,7 +440,7 @@ def generar_html():
             <option value="ALL">Mostrar todos los canales</option>
           </select>
         </div>
-        <span style="font-size:0.85rem; color:var(--muted);">Telemetría CaptaHydro — Asociación de Canales de Maipo</span>
+        <span style="font-size:0.85rem; color:var(--muted);">Usa el zoom arrastrando sobre cualquier gráfico; doble clic para restaurar.</span>
       </div>
       <div class="grid" id="grid-acm"></div>
     </div>
